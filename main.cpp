@@ -1,6 +1,8 @@
 #include <iostream>
 #include <iomanip>
+#include <iostream>
 #include <math.h>
+#include <string>
 
 int GreatestCommonDivisor(int a, int b)
 {
@@ -96,10 +98,27 @@ struct Fraction
         ExpandFraction(f2,lcm);
     }
 
+    
+    static Fraction* FloatToFraction(float f)
+    {
+        if(f == 0)
+        {
+            Fraction *f1 = new Fraction(0,1);
+            return f1;
+        }
+        std::string s = std::to_string(f);
+        int denominatorSize = s.length() - s.find('.') - 1;
+        std::string sub = s.substr(s.find('.') + 1,denominatorSize);
+        //                                              integer part              decimal             sign              denominator    
+        Fraction *f1 = new Fraction(((pow(10,denominatorSize) * abs((int)f)) + (std::stoi(sub))) * (f / abs(f)), pow(10,denominatorSize));
+        Fraction::SimplifyFraction(f1);
+        return f1;
+    }
+
     // -------------------- Overriding operators -------------------- //
 
     // ----- plus ----- //
-    Fraction operator+=(const Fraction& other)
+    Fraction& operator+=(const Fraction& other)
     {
         Fraction *fractionHolder = new Fraction(other.numerator,other.denominator);
         EquivalentFractions(this,fractionHolder);
@@ -111,10 +130,6 @@ struct Fraction
     friend Fraction operator+(Fraction f1, const Fraction& f2)
     {
         return f1 += f2;
-    }
-
-    Fraction operator+() const{
-        return Fraction(numerator,denominator);
     }
 
     // ----- Minus ----- //
@@ -287,8 +302,18 @@ void GeneralTest() //Shows the failure of floating point numbers :)
     std::cout << *fa1 + *fa2 << std::endl;
 }
 
+void TestFloatToFrac()
+{
+    Fraction *f1 = Fraction::FloatToFraction(1.234568f);
+    Fraction *f2 = Fraction::FloatToFraction(-1.234568f);
+    Fraction *f3 = Fraction::FloatToFraction(0.0f);
+    std::cout << *f1 << std::endl;
+    std::cout << *f2 << std::endl;
+    std::cout << *f3 << std::endl;
+}
+
 int main(int argc, char *argv[])
 {
-    GeneralTest();
+    TestFloatToFrac();
     return 1;
 }
