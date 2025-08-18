@@ -26,8 +26,16 @@ struct Fraction
     //Both the numerator and denominator must be integers all the time.
     int numerator;
     int denominator;
-    Fraction (int numerator = 1, int denominator = 1) : numerator(numerator), denominator(denominator) {};
-    Fraction (int numerator = 1) : numerator(numerator), denominator(1) {};
+    Fraction (int n, int d)
+    {
+        numerator = n;
+        denominator = d;
+    }
+    Fraction (int n)
+    {
+        numerator = n;
+        denominator = 1;
+    }
 
     static Fraction Reciprocal(Fraction f)
     {
@@ -48,9 +56,9 @@ struct Fraction
             f->denominator = 1;
             return;
         }
-        if(f->numerator == 1 or f->denominator == 1)
+        if(abs(f->numerator) == 1 or abs(f->denominator) == 1)
         {
-            //Can't have smaller numerator or denominator than one.
+            //Can't have smaller numerator or denominator than one (or minus one).
             return;
         }
         if(f->denominator == 0)
@@ -98,12 +106,11 @@ struct Fraction
         ExpandFraction(f2,lcm);
     }
 
-    
     static Fraction* FloatToFraction(float f)
     {
         if(f == 0)
         {
-            Fraction *f1 = new Fraction(0,1);
+            Fraction *f1 = new Fraction(0);
             return f1;
         }
         std::string s = std::to_string(f);
@@ -199,6 +206,56 @@ struct Fraction
     {
         SimplifyFraction(f);
         return f->numerator / f->denominator;
+    }
+
+    // ---------- Boolean operators ---------- //
+
+    // ----- Equal ----- //
+    bool operator==(const Fraction& other) const{
+        Fraction *f1 = new Fraction(numerator, denominator);
+        Fraction *f2 = new Fraction(other.numerator, other.denominator);
+        EquivalentFractions(f1,f2);
+        return f1->numerator == f2->numerator;
+    }
+
+    // ----- Greater ----- //
+    bool operator>(const Fraction& other) const{
+        Fraction *f1 = new Fraction(numerator, denominator);
+        Fraction *f2 = new Fraction(other.numerator, other.denominator);
+        EquivalentFractions(f1,f2);
+        return f1->numerator > f2->numerator;
+    }
+
+    // ----- Lesser ----- //
+    bool operator<(const Fraction& other) const{
+        Fraction *f1 = new Fraction(numerator, denominator);
+        Fraction *f2 = new Fraction(other.numerator, other.denominator);
+        EquivalentFractions(f1,f2);
+        return f1->numerator < f2->numerator;
+    }
+
+    // ----- Greater or equal ----- //
+    bool operator>=(const Fraction& other) const{
+        Fraction *f1 = new Fraction(numerator, denominator);
+        Fraction *f2 = new Fraction(other.numerator, other.denominator);
+        EquivalentFractions(f1,f2);
+        return f1->numerator > f2->numerator || f1->numerator == f2->numerator;
+    }
+
+    // ----- Lesser or equal ----- //
+    bool operator<=(const Fraction& other) const{
+        Fraction *f1 = new Fraction(numerator, denominator);
+        Fraction *f2 = new Fraction(other.numerator, other.denominator);
+        EquivalentFractions(f1,f2);
+        return f1->numerator < f2->numerator || f1->numerator == f2->numerator;
+    }
+
+    // ----- Unequal ----- //
+    bool operator!=(const Fraction& other) const{
+        Fraction *f1 = new Fraction(numerator, denominator);
+        Fraction *f2 = new Fraction(other.numerator, other.denominator);
+        EquivalentFractions(f1,f2);
+        return f1->numerator != f2->numerator;
     }
 
     // ----- Printing ----- //
@@ -312,8 +369,21 @@ void TestFloatToFrac()
     std::cout << *f3 << std::endl;
 }
 
+void TestBooalean()
+{
+    Fraction *f1 = new Fraction(2,3);
+    Fraction *f2 = new Fraction(2,3);
+
+    std::cout << (*f1 == *f2) << std::endl;
+    std::cout << (*f1 > *f2) << std::endl;
+    std::cout << (*f1 < *f2) << std::endl;
+    std::cout << (*f1 >= *f2) << std::endl;
+    std::cout << (*f1 <= *f2) << std::endl;
+    std::cout << (*f1 != *f2) << std::endl;
+}
+
 int main(int argc, char *argv[])
 {
-    TestFloatToFrac();
+    TestBooalean();
     return 1;
 }
